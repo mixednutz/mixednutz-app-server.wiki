@@ -54,14 +54,15 @@ Create DB Confg:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: postgres-config
+  name: mysql-config
   namespace: mixednutz
   labels:
-    app: postgres
+    app: mixednutz-db
 data:
-  POSTGRES_DB: postgresdb
-  POSTGRES_USER: postgresadmin
-  POSTGRES_PASSWORD: admin123
+  MYSQL_ROOT_PASSWORD: admin123
+  MYSQL_DATABASE: mixednutzdb
+  MYSQL_USER: mixednutz_mysql_admin
+  MYSQL_PASSWORD: mixednutz123
 ```
 
 Create DB Storage:
@@ -69,11 +70,11 @@ Create DB Storage:
 kind: PersistentVolume
 apiVersion: v1
 metadata:
-  name: postgres-pv-volume
+  name: mixednutz-pv-volume
   namespace: mixednutz
   labels:
     type: local
-    app: postgres
+    app: mixednutz-db
 spec:
   storageClassName: manual
   capacity:
@@ -86,10 +87,10 @@ spec:
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:
-  name: postgres-pv-claim
+  name: mixednutz-pv-claim
   namespace: mixednutz
   labels:
-    app: postgres
+    app: mixednutz-db
 spec:
   storageClassName: manual
   accessModes:
@@ -97,4 +98,39 @@ spec:
   resources:
     requests:
       storage: 5Gi
+```
+
+Create DB Deployment
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb
+  namespace: mixednutz
+  labels:
+    app: mixednutz-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mixednutz-db
+  template:
+    metadata:
+      labels:
+        app: mixednutz-db
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:10.4
+          imagePullPolicy: "IfNotPresent"
+          envFrom:
+            - configMapRef:
+                name: mysql-config
+          volumeMounts:
+            - mountPath: /var/lib/mysql
+              name: mixednutzdb-vol
+      volumes:
+        - name: mixednutzdb-vol
+          persistentVolumeClaim:
+            claimName: mixednutz-pv-claim
 ```
