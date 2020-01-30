@@ -8,7 +8,7 @@ Install Kubernetes Cluster
 Create namespace:
 `kubectl create namespace mixednutz`
 
-Create dockerhib secret:
+Create dockerhub secret:
 ```
 kubectl create secret docker-registry dockerhub \
   --docker-username=$USERNAME \
@@ -48,7 +48,7 @@ Deploy
 kubectl apply -f deployment.yaml
 ```
 
-Create DB Confg
+Create DB Confg:
 
 ```
 apiVersion: v1
@@ -62,4 +62,39 @@ data:
   POSTGRES_DB: postgresdb
   POSTGRES_USER: postgresadmin
   POSTGRES_PASSWORD: admin123
+```
+
+Create DB Storage:
+```
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: postgres-pv-volume
+  namespace: mixednutz
+  labels:
+    type: local
+    app: postgres
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteMany
+  hostPath:
+    path: "/mnt/data"
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: postgres-pv-claim
+  namespace: mixednutz
+  labels:
+    app: postgres
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi
 ```
