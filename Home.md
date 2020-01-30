@@ -16,8 +16,10 @@ kubectl create secret docker-registry dockerhub \
   --docker-email=deprecated@deprecated.com
 ```
 Add secret to service account:
+```
 kubectl patch serviceaccount default \
   -p "{\"imagePullSecrets\": [{\"name\": \"dockerhub\"}]}"
+```
 
 Deploy image:
 
