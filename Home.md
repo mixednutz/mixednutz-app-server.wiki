@@ -25,9 +25,12 @@ Deploy image:
 
 Create deployment.yaml:
 ```
-kubectl create deployment -n mixednutz mixednutz-deploy \
+kubectl create deployment -n mixednutz mixednutz \
 --image=apfesta/mixednutz-app-server:2.0.0-SNAPSHOT \
 --dry-run -o=yaml > deployment.yaml
+kubectl create service clusterip -n mixednutz mixednutz \
+--tcp=8080:8080 
+--dry-run -o=yaml >> deployment.yaml
 ```
 Add pull secret to deployment.yaml
 ```
@@ -43,4 +46,20 @@ Add pull secret to deployment.yaml
 Deploy
 ```
 kubectl apply -f deployment.yaml
+```
+
+Create DB Confg
+
+```
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+  namespace: mixednutz
+  labels:
+    app: postgres
+data:
+  POSTGRES_DB: postgresdb
+  POSTGRES_USER: postgresadmin
+  POSTGRES_PASSWORD: admin123
 ```
